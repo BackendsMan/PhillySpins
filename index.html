@@ -96,6 +96,31 @@ body.dim{--bg:#101118;--panel:#1a1c25;--panel2:#222431;--line:#393c4c;--text:#f3
 
 @media (prefers-reduced-motion: reduce){.track.spinMotion .reelItem{animation:none!important}}
 
+
+/* === FIX: make every drop item float up and down === */
+.thumb img,
+.thumb .emoji,
+.resultCard img,
+.resultCard .emoji,
+.reelItem img,
+.reelItem .emoji,
+.miniImg{
+  animation:dropItemFloat 3.2s ease-in-out infinite !important;
+  will-change:transform;
+}
+
+.card:nth-child(2n) .thumb img,
+.card:nth-child(2n) .thumb .emoji{animation-delay:.25s!important}
+.card:nth-child(3n) .thumb img,
+.card:nth-child(3n) .thumb .emoji{animation-delay:.55s!important}
+.card:nth-child(4n) .thumb img,
+.card:nth-child(4n) .thumb .emoji{animation-delay:.85s!important}
+
+@keyframes dropItemFloat{
+  0%,100%{transform:translate3d(0,0,0) rotate(0deg)}
+  50%{transform:translate3d(0,-12px,0) rotate(-1.2deg)}
+}
+
 </style>
 </head>
 <body class="dark">
