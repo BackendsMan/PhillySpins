@@ -118,8 +118,48 @@ body.dim{--bg:#101118;--panel:#1a1c25;--panel2:#222431;--line:#393c4c;--text:#f3
 
 @keyframes dropItemFloat{
   0%,100%{transform:translate3d(0,0,0) rotate(0deg)}
-  50%{transform:translate3d(0,-12px,0) rotate(-1.2deg)}
+  50%{transform:translate3d(0,calc(var(--floatAmt,12px) * -1),0) rotate(-1.2deg)}
 }
+
+
+/* === FULL SETTINGS PANEL === */
+.settingsLayout{height:100%;overflow:auto;padding-right:6px;display:grid;grid-template-columns:1fr;gap:16px}
+.settingsHero{border:1px solid rgba(232,0,13,.38);background:linear-gradient(135deg,rgba(232,0,13,.16),rgba(17,18,26,.72));border-radius:18px;padding:20px;box-shadow:0 18px 42px rgba(0,0,0,.28),0 0 28px rgba(232,0,13,.10)}
+.settingsTitle{font-family:AnotherDanger,Rajdhani;font-size:34px;letter-spacing:2px;text-transform:uppercase}
+.settingsSub{margin-top:6px;color:var(--muted);font-weight:800;letter-spacing:1px;text-transform:uppercase;font-size:12px}
+.settingsGrid{display:grid;grid-template-columns:repeat(2,minmax(320px,1fr));gap:16px}
+.settingsCard{background:rgba(17,18,26,.72);border:1px solid var(--line);border-radius:16px;padding:16px;box-shadow:0 18px 34px rgba(0,0,0,.25);animation:uiDropIn .45s var(--easeOut) both}
+.settingsCard h3{font-size:20px;margin-bottom:12px;text-transform:uppercase;letter-spacing:1px}
+.settingRow{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:11px 0;border-bottom:1px solid rgba(255,255,255,.07)}
+.settingRow:last-child{border-bottom:0}
+.settingInfo b{display:block;font-size:14px;text-transform:uppercase;letter-spacing:1px}
+.settingInfo span{display:block;font-size:12px;color:var(--muted);font-weight:800;margin-top:3px}
+.rangeControl{width:190px;accent-color:#e8000d}
+.settingsInput{height:42px;width:100%;border-radius:11px;border:1px solid var(--line);background:rgba(0,0,0,.24);padding:0 12px;font-size:14px;font-weight:800;outline:none}
+.settingsInput:focus{border-color:var(--red);box-shadow:0 0 18px rgba(232,0,13,.2)}
+.settingsStack{display:grid;gap:10px}
+.settingsActions{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.settingBtn{height:44px;border-radius:11px;border:1px solid rgba(255,255,255,.11);background:rgba(255,255,255,.055);cursor:pointer;font-weight:900;text-transform:uppercase;letter-spacing:1px}
+.settingBtn:hover,.settingBtn.active{border-color:rgba(232,0,13,.62);box-shadow:0 0 18px rgba(232,0,13,.22)}
+.settingBtn.dangerBtn{background:rgba(232,0,13,.12);border-color:rgba(232,0,13,.45)}
+.toggleSwitch{position:relative;width:56px;height:30px;flex:0 0 auto}
+.toggleSwitch input{display:none}
+.toggleKnob{position:absolute;inset:0;border-radius:999px;background:rgba(255,255,255,.13);border:1px solid rgba(255,255,255,.15);cursor:pointer;transition:.22s}
+.toggleKnob:before{content:"";position:absolute;width:22px;height:22px;left:4px;top:3px;border-radius:50%;background:#fff;transition:.22s;box-shadow:0 3px 12px rgba(0,0,0,.35)}
+.toggleSwitch input:checked + .toggleKnob{background:rgba(232,0,13,.72);border-color:rgba(232,0,13,.85);box-shadow:0 0 18px rgba(232,0,13,.3)}
+.toggleSwitch input:checked + .toggleKnob:before{transform:translateX(25px)}
+.musicSearchBox{display:grid;grid-template-columns:1fr auto;gap:10px;margin-top:10px}
+.musicResults{display:grid;gap:8px;margin-top:10px;max-height:180px;overflow:auto}
+.musicResult{border:1px solid rgba(255,255,255,.09);background:rgba(255,255,255,.045);border-radius:10px;padding:10px;text-align:left;cursor:pointer}
+.musicResult b{display:block;text-transform:uppercase}
+.musicResult span{font-size:12px;color:var(--muted);font-weight:800}
+.versionBox{text-align:center;border:1px dashed rgba(232,0,13,.45);border-radius:14px;padding:14px;color:var(--muted);font-weight:900;letter-spacing:1px}
+body.hideBgVideo .pageBgVideo{display:none!important}
+body.hideParticles .dotCanvas,body.hideParticles .dotShade{display:none!important}
+body.hideFloating .thumb img,body.hideFloating .thumb .emoji,body.hideFloating .resultCard img,body.hideFloating .resultCard .emoji{animation:none!important}
+body.noConfetti #confettiCanvas{display:none!important}
+body.lowMotion *{animation:none!important;transition:none!important}
+@media(max-width:1100px){.settingsGrid{grid-template-columns:1fr}.musicSearchBox{grid-template-columns:1fr}.settingsActions{grid-template-columns:1fr}}
 
 </style>
 </head>
@@ -133,7 +173,7 @@ body.dim{--bg:#101118;--panel:#1a1c25;--panel2:#222431;--line:#393c4c;--text:#f3
     <button class="navBtn active" data-view="spin"><span class="ico">◇</span><span>Spins</span></button>
     <button class="navBtn" data-view="history"><span class="ico">↺</span><span>History</span></button>
     <div class="spacer"></div>
-    <button class="navBtn" id="settingsJump"><span class="ico">⚙</span><span>Settings</span></button>
+    <button class="navBtn" data-view="settings"><span class="ico">⚙</span><span>Settings</span></button>
   </aside>
   <main class="main">
     <div class="topbar">
@@ -164,6 +204,157 @@ body.dim{--bg:#101118;--panel:#1a1c25;--panel2:#222431;--line:#393c4c;--text:#f3
       </div>
     </section>
 
+
+    <section class="view" id="settingsView">
+      <div class="settingsLayout">
+        <div class="settingsHero">
+          <div class="settingsTitle">Settings</div>
+          <div class="settingsSub">Control audio, visuals, spin behavior, background, history, and admin branding.</div>
+        </div>
+
+        <div class="settingsGrid">
+          <div class="settingsCard">
+            <h3>Audio</h3>
+            <div class="settingRow">
+              <div class="settingInfo"><b>Music Volume</b><span>Controls background music volume.</span></div>
+              <input class="rangeControl" id="setMusicVolume" type="range" min="0" max="100" value="60">
+            </div>
+            <div class="settingsActions">
+              <button class="settingBtn" id="setPlayPause">Play / Pause Music</button>
+              <button class="settingBtn" id="setMuteAll">Mute All Sounds</button>
+            </div>
+            <div class="settingRow">
+              <div class="settingInfo"><b>Spin Sound Effects</b><span>Toggle click and spin audio effects placeholder.</span></div>
+              <label class="toggleSwitch"><input id="setSpinSfx" type="checkbox" checked><span class="toggleKnob"></span></label>
+            </div>
+            <div class="settingRow">
+              <div class="settingInfo"><b>Typing Sound</b><span>Toggle intro typing sound placeholder.</span></div>
+              <label class="toggleSwitch"><input id="setTypingSfx" type="checkbox" checked><span class="toggleKnob"></span></label>
+            </div>
+            <div class="settingRow">
+              <div class="settingInfo"><b>Custom Music URL</b><span>Paste a direct MP3 link to replace the default music.</span></div>
+            </div>
+            <div class="settingsStack">
+              <input class="settingsInput" id="musicUrlInput" placeholder="Paste direct MP3 URL here">
+              <button class="settingBtn" id="applyMusicUrl">Set Custom Music</button>
+            </div>
+            <div class="musicSearchBox">
+              <input class="settingsInput" id="musicSearchInput" placeholder="Search music name">
+              <button class="settingBtn" id="musicSearchBtn">Search</button>
+            </div>
+            <div class="musicResults" id="musicResults"></div>
+          </div>
+
+          <div class="settingsCard">
+            <h3>Appearance</h3>
+            <div class="appearance">
+              <button class="themeBtn" data-theme="light">Light</button>
+              <button class="themeBtn" data-theme="dim">Dim</button>
+              <button class="themeBtn active" data-theme="dark">Dark</button>
+            </div>
+            <div class="settingRow">
+              <div class="settingInfo"><b>Background Opacity</b><span>Low / medium / high feel through the page overlay.</span></div>
+              <input class="rangeControl" id="setBgOpacity" type="range" min="15" max="80" value="48">
+            </div>
+            <div class="settingRow">
+              <div class="settingInfo"><b>Video Brightness</b><span>Make the background video darker or brighter.</span></div>
+              <input class="rangeControl" id="setVideoBrightness" type="range" min="25" max="120" value="82">
+            </div>
+            <div class="settingRow">
+              <div class="settingInfo"><b>Video Blur</b><span>Add or remove blur from the background video.</span></div>
+              <input class="rangeControl" id="setVideoBlur" type="range" min="0" max="8" value="0">
+            </div>
+            <div class="settingRow">
+              <div class="settingInfo"><b>Weapon Animation Strength</b><span>Controls the floating item animation intensity.</span></div>
+              <input class="rangeControl" id="setFloatStrength" type="range" min="0" max="25" value="12">
+            </div>
+          </div>
+
+          <div class="settingsCard">
+            <h3>Background</h3>
+            <div class="settingRow">
+              <div class="settingInfo"><b>Show Background Video</b><span>Hide or show the full page background video.</span></div>
+              <label class="toggleSwitch"><input id="setShowBgVideo" type="checkbox" checked><span class="toggleKnob"></span></label>
+            </div>
+            <div class="settingRow">
+              <div class="settingInfo"><b>Show Floating Weapons</b><span>Toggle the floating animation on item visuals.</span></div>
+              <label class="toggleSwitch"><input id="setShowFloating" type="checkbox" checked><span class="toggleKnob"></span></label>
+            </div>
+            <div class="settingRow">
+              <div class="settingInfo"><b>Show Particle Effects</b><span>Hide or show the reactive dot canvas.</span></div>
+              <label class="toggleSwitch"><input id="setShowParticles" type="checkbox" checked><span class="toggleKnob"></span></label>
+            </div>
+          </div>
+
+          <div class="settingsCard">
+            <h3>Spin Settings</h3>
+            <div class="settingsActions">
+              <button class="settingBtn spinSpeed active" data-speed="normal">Normal Spin</button>
+              <button class="settingBtn spinSpeed" data-speed="fast">Fast Spin</button>
+              <button class="settingBtn spinSpeed" data-speed="cinematic">Cinematic Spin</button>
+              <button class="settingBtn" id="setSkipAnimations">Skip Animations</button>
+            </div>
+            <div class="settingRow">
+              <div class="settingInfo"><b>Auto Collect Rewards</b><span>Automatically saves drops after a spin.</span></div>
+              <label class="toggleSwitch"><input id="setAutoCollect" type="checkbox"><span class="toggleKnob"></span></label>
+            </div>
+          </div>
+
+          <div class="settingsCard">
+            <h3>History</h3>
+            <div class="settingsActions">
+              <button class="settingBtn" id="settingsExportHistory">Export CSV</button>
+              <button class="settingBtn dangerBtn" id="settingsClearHistory">Clear Spin History</button>
+              <button class="settingBtn dangerBtn" id="settingsClearLocal">Clear Local Data</button>
+              <button class="settingBtn dangerBtn" id="settingsReset">Reset Settings</button>
+            </div>
+          </div>
+
+          <div class="settingsCard">
+            <h3>Notifications</h3>
+            <div class="settingRow">
+              <div class="settingInfo"><b>Winner Popups</b><span>Show drops won result popup.</span></div>
+              <label class="toggleSwitch"><input id="setWinnerPopups" type="checkbox" checked><span class="toggleKnob"></span></label>
+            </div>
+            <div class="settingRow">
+              <div class="settingInfo"><b>Confetti Effects</b><span>Show confetti when saving drops.</span></div>
+              <label class="toggleSwitch"><input id="setConfetti" type="checkbox" checked><span class="toggleKnob"></span></label>
+            </div>
+            <div class="settingRow">
+              <div class="settingInfo"><b>Legendary Reward Alert</b><span>Special alert when legendary items drop.</span></div>
+              <label class="toggleSwitch"><input id="setLegendaryAlert" type="checkbox" checked><span class="toggleKnob"></span></label>
+            </div>
+            <div class="settingRow">
+              <div class="settingInfo"><b>Sound Alerts</b><span>Allow alert sounds placeholder.</span></div>
+              <label class="toggleSwitch"><input id="setSoundAlerts" type="checkbox" checked><span class="toggleKnob"></span></label>
+            </div>
+          </div>
+
+          <div class="settingsCard">
+            <h3>Admin</h3>
+            <div class="settingsStack">
+              <input class="settingsInput" id="setManagerName" placeholder="Manager name" value="Faction Management">
+              <input class="settingsInput" id="setMadeByText" placeholder="Made by text" value="Made By Nas">
+              <input class="settingsInput" id="setLogoUrl" placeholder="Custom logo image URL">
+              <input class="settingsInput" id="setBgVideoUrl" placeholder="Custom background video URL">
+              <button class="settingBtn" id="applyAdminSettings">Apply Admin Changes</button>
+            </div>
+          </div>
+
+          <div class="settingsCard">
+            <h3>Live Preview</h3>
+            <div class="versionBox">
+              ━━━━━━━━━━━━━━━━━━<br>
+              PHILLY SPINS v2.0<br>
+              <span id="previewMadeBy">Made By Nas</span><br>
+              ━━━━━━━━━━━━━━━━━━
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+
     <section class="view" id="historyView">
       <div class="historyLayout">
         <aside class="historySide"><div class="historyTitle">Spin History</div><div class="tiny" style="margin-bottom:14px">Click a group to see every item they spun.</div><div class="groupList" id="groupList"></div><button class="clear danger" id="clearHistoryBtn" style="margin-top:14px;width:100%">CLEAR ALL HISTORY</button></aside>
@@ -190,7 +381,7 @@ const ITEMS=[
 ];
 const TIERS={test:{label:"TEST",spins:2},t1:{label:"TIER 1",spins:4},"t1.5":{label:"TIER 1.5",spins:4},t2:{label:"TIER 2",spins:4}};
 let tier="test", spinType="gun", filter="all", spinning=false, pending=[], pendingGroup="";
-const ITEM_H=120, WIN_IDX=62, SPIN_MS=4650;
+const ITEM_H=120, WIN_IDX=62; let SPIN_MS=4650;
 let history=JSON.parse(localStorage.getItem("phillySpinHistory")||"[]");
 const itemsEl=document.getElementById('items'), poolCount=document.getElementById('poolCount'), track=document.getElementById('track');
 function allowed(t,i){if(t==='test')return i.rank==='common'; if(t==='t1')return i.rank==='common'||i.rank==='uncommon'||i.name==='LARGE DRUG DROP'; if(t==='t1.5')return ['common','uncommon','rare','epic'].includes(i.rank); return true}
@@ -314,7 +505,8 @@ async function startSpin(){
       await wait(360);
     }
     modal.classList.remove('open');
-    showResults();
+    if(appSettings.legendaryAlert && pending.some(x=>x.rank==='legendary')) alert('LEGENDARY DROP HIT!');
+    if(appSettings.autoCollect || appSettings.winnerPopups===false){saveResults();}else{showResults();}
   }catch(err){
     console.error('Spin animation issue:',err);
     modal.classList.remove('open');
@@ -326,6 +518,7 @@ async function startSpin(){
 }
 function showResults(){document.getElementById('resultModal').classList.remove('open');void document.getElementById('resultModal').offsetWidth;document.getElementById('results').innerHTML=pending.map(i=>`<div class="resultCard">${visual(i)}<div class="itemName" style="font-size:18px;margin-top:8px">${i.name}</div><div class="tiny">${pendingGroup}</div><div class="badges" style="justify-content:center"><span class="badge ${i.rank}">${i.rank}</span></div></div>`).join('');document.getElementById('resultModal').classList.add('open')}
 function launchConfetti(){
+  if(window.appSettings && appSettings.confetti===false)return;
   const canvas=document.getElementById('confettiCanvas'); if(!canvas)return;
   const ctx=canvas.getContext('2d');
   canvas.width=innerWidth; canvas.height=innerHeight;
@@ -384,7 +577,7 @@ function exportCSV(){let rows=[['Time','Group','Tier','Spin Type','Item Won','Ca
 function clickAnimate(el){if(!el)return;el.classList.remove('clicked','choiceOpen');void el.offsetWidth;el.classList.add('clicked','choiceOpen');setTimeout(()=>el.classList.remove('clicked','choiceOpen'),360)}
 document.addEventListener('click',e=>{const t=e.target.closest('button,.card,.groupRow');if(t)clickAnimate(t)},{passive:true});
 document.getElementById('dropBtn').onclick=startSpin;document.getElementById('closeSpin').onclick=()=>{if(!spinning)document.getElementById('spinModal').classList.remove('open')};document.getElementById('closeResult').onclick=()=>document.getElementById('resultModal').classList.remove('open');document.getElementById('collectBtn').onclick=saveResults;document.getElementById('clearHistoryBtn').onclick=()=>{if(confirm('Clear all spin history?')){history=[];localStorage.setItem('phillySpinHistory','[]');selectedGroup='all';renderHistory()}};document.getElementById('exportBtn').onclick=exportCSV;
-document.querySelectorAll('.navBtn[data-view]').forEach(b=>b.onclick=()=>setView(b.dataset.view));document.getElementById('settingsJump').onclick=()=>{setView('spin');document.getElementById('appearancePanel').scrollIntoView({behavior:'smooth',block:'center'})};
+document.querySelectorAll('.navBtn[data-view]').forEach(b=>b.onclick=()=>setView(b.dataset.view));document.getElementById('appearancePanel').scrollIntoView({behavior:'smooth',block:'center'})};
 function clickFX(b){b.classList.remove('clicked');void b.offsetWidth;b.classList.add('clicked');setTimeout(()=>b.classList.remove('clicked'),650)}
 let tierSwitching=false;
 function tierSwitchAnimation(nextTier,btn){
@@ -532,6 +725,136 @@ function initReactiveDots(){
   resize(); cancelAnimationFrame(raf); raf=requestAnimationFrame(draw);
 }
 initReactiveDots();
+
+/* === FULL SETTINGS LOGIC === */
+const savedSettings=JSON.parse(localStorage.getItem("phillySpinSettings")||"{}");
+const defaultSettings={
+  musicVolume:60,bgOpacity:48,videoBrightness:82,videoBlur:0,floatStrength:12,
+  showBgVideo:true,showFloating:true,showParticles:true,spinSfx:true,typingSfx:true,
+  autoCollect:false,winnerPopups:true,confetti:true,legendaryAlert:true,soundAlerts:true,
+  spinSpeed:"normal",managerName:"Faction Management",madeByText:"Made By Nas",
+  logoUrl:"",bgVideoUrl:"",musicUrl:""
+};
+let appSettings={...defaultSettings,...savedSettings}; window.appSettings=appSettings;
+function saveSettings(){localStorage.setItem("phillySpinSettings",JSON.stringify(appSettings))}
+function applyVisualSettings(){
+  const bg=document.getElementById("bgVideo");
+  const ambient=document.querySelector(".ambient");
+  const music=document.getElementById("music");
+  if(music){music.volume=(appSettings.musicVolume||60)/100}
+  if(bg){
+    bg.style.filter=`brightness(${(appSettings.videoBrightness||82)/100}) contrast(1.18) saturate(1.12) blur(${appSettings.videoBlur||0}px)`;
+    if(appSettings.bgVideoUrl){
+      const source=bg.querySelector("source");
+      if(source && source.getAttribute("src")!==appSettings.bgVideoUrl){
+        source.src=appSettings.bgVideoUrl; bg.load(); bg.play().catch(()=>{});
+      }
+    }
+  }
+  if(ambient){
+    const o=(appSettings.bgOpacity||48)/100;
+    ambient.style.background=`radial-gradient(circle at 40% 0,rgba(232,0,13,.10),transparent 34%),radial-gradient(circle at 100% 45%,rgba(232,0,13,.07),transparent 28%),linear-gradient(180deg,rgba(5,6,10,${o*.72}),rgba(2,3,7,${o}))`;
+  }
+  document.body.classList.toggle("hideBgVideo",!appSettings.showBgVideo);
+  document.body.classList.toggle("hideFloating",!appSettings.showFloating);
+  document.body.classList.toggle("hideParticles",!appSettings.showParticles);
+  document.body.classList.toggle("noConfetti",!appSettings.confetti);
+  document.documentElement.style.setProperty("--floatAmt",(appSettings.floatStrength||12)+"px");
+  document.querySelectorAll(".manager").forEach(el=>{
+    const status=el.querySelector(".status");
+    el.childNodes[0].nodeValue=(appSettings.managerName||"Faction Management")+" ";
+    if(status && !el.contains(status)) el.appendChild(status);
+  });
+  document.querySelectorAll(".welcome b").forEach(el=>el.textContent=appSettings.managerName||"Faction Management");
+  document.querySelectorAll(".madeByNas").forEach(el=>el.textContent=appSettings.madeByText||"Made By Nas");
+  const prev=document.getElementById("previewMadeBy"); if(prev)prev.textContent=appSettings.madeByText||"Made By Nas";
+  const brand=document.querySelector(".brand img");
+  if(brand && appSettings.logoUrl) brand.src=appSettings.logoUrl;
+  if(appSettings.musicUrl){
+    const source=document.querySelector("#music source");
+    const audio=document.getElementById("music");
+    if(source && audio && source.getAttribute("src")!==appSettings.musicUrl){
+      source.src=appSettings.musicUrl; audio.load();
+    }
+  }
+  if(appSettings.spinSpeed==="fast")SPIN_MS=2600;
+  else if(appSettings.spinSpeed==="cinematic")SPIN_MS=6500;
+  else SPIN_MS=4650;
+}
+function initSettingsPanel(){
+  const byId=id=>document.getElementById(id);
+  [["setMusicVolume","musicVolume"],["setBgOpacity","bgOpacity"],["setVideoBrightness","videoBrightness"],["setVideoBlur","videoBlur"],["setFloatStrength","floatStrength"]].forEach(([id,key])=>{
+    const el=byId(id); if(!el)return;
+    el.value=appSettings[key];
+    el.oninput=()=>{appSettings[key]=Number(el.value);saveSettings();applyVisualSettings()};
+  });
+  [["setShowBgVideo","showBgVideo"],["setShowFloating","showFloating"],["setShowParticles","showParticles"],["setSpinSfx","spinSfx"],["setTypingSfx","typingSfx"],["setAutoCollect","autoCollect"],["setWinnerPopups","winnerPopups"],["setConfetti","confetti"],["setLegendaryAlert","legendaryAlert"],["setSoundAlerts","soundAlerts"]].forEach(([id,key])=>{
+    const el=byId(id); if(!el)return;
+    el.checked=!!appSettings[key];
+    el.onchange=()=>{appSettings[key]=el.checked;saveSettings();applyVisualSettings()};
+  });
+  const manager=byId("setManagerName"); if(manager){manager.value=appSettings.managerName; manager.oninput=()=>{appSettings.managerName=manager.value||"Faction Management";saveSettings();applyVisualSettings()}}
+  const made=byId("setMadeByText"); if(made){made.value=appSettings.madeByText; made.oninput=()=>{appSettings.madeByText=made.value||"Made By Nas";saveSettings();applyVisualSettings()}}
+  const logo=byId("setLogoUrl"); if(logo){logo.value=appSettings.logoUrl||""}
+  const bgurl=byId("setBgVideoUrl"); if(bgurl){bgurl.value=appSettings.bgVideoUrl||""}
+  const musicUrl=byId("musicUrlInput"); if(musicUrl){musicUrl.value=appSettings.musicUrl||""}
+  const applyAdmin=byId("applyAdminSettings");
+  if(applyAdmin)applyAdmin.onclick=()=>{
+    appSettings.logoUrl=logo?.value.trim()||"";
+    appSettings.bgVideoUrl=bgurl?.value.trim()||"";
+    saveSettings();applyVisualSettings();
+  };
+  const applyMusic=byId("applyMusicUrl");
+  if(applyMusic)applyMusic.onclick=()=>{
+    const val=musicUrl?.value.trim()||"";
+    if(!val){alert("Paste a direct MP3 URL first.");return}
+    appSettings.musicUrl=val;saveSettings();applyVisualSettings();
+    document.getElementById("music")?.play().catch(()=>alert("Music URL was set, but the browser blocked autoplay. Click Start Music."));
+  };
+  const playPause=byId("setPlayPause");
+  if(playPause)playPause.onclick=()=>{
+    const audio=document.getElementById("music");
+    if(!audio)return;
+    if(audio.paused)audio.play().catch(()=>alert("Click Start Music first if browser blocks playback."));
+    else audio.pause();
+  };
+  const muteAll=byId("setMuteAll");
+  if(muteAll)muteAll.onclick=()=>{
+    const audio=document.getElementById("music");
+    if(audio){audio.muted=!audio.muted;muteAll.textContent=audio.muted?"Unmute All Sounds":"Mute All Sounds"}
+  };
+  document.querySelectorAll(".spinSpeed").forEach(btn=>{
+    btn.classList.toggle("active",btn.dataset.speed===appSettings.spinSpeed);
+    btn.onclick=()=>{
+      document.querySelectorAll(".spinSpeed").forEach(b=>b.classList.remove("active"));
+      btn.classList.add("active");
+      appSettings.spinSpeed=btn.dataset.speed;saveSettings();applyVisualSettings();
+    };
+  });
+  const skip=byId("setSkipAnimations");
+  if(skip)skip.onclick=()=>{document.body.classList.toggle("lowMotion");skip.classList.toggle("active")};
+  const sExport=byId("settingsExportHistory"); if(sExport)sExport.onclick=exportCSV;
+  const sClear=byId("settingsClearHistory"); if(sClear)sClear.onclick=()=>{if(confirm("Clear all spin history?")){history=[];localStorage.setItem("phillySpinHistory","[]");selectedGroup="all";renderHistory()}};
+  const sLocal=byId("settingsClearLocal"); if(sLocal)sLocal.onclick=()=>{if(confirm("Clear all saved local data?")){localStorage.clear();location.reload()}};
+  const sReset=byId("settingsReset"); if(sReset)sReset.onclick=()=>{if(confirm("Reset all settings?")){appSettings={...defaultSettings};window.appSettings=appSettings;saveSettings();location.reload()}};
+  const searchBtn=byId("musicSearchBtn"), searchInput=byId("musicSearchInput"), results=byId("musicResults");
+  if(searchBtn && searchInput && results){
+    searchBtn.onclick=()=>{
+      const q=searchInput.value.trim();
+      if(!q){results.innerHTML='<div class="tiny">Type a song name first.</div>';return}
+      const encoded=encodeURIComponent(q);
+      results.innerHTML=[
+        `<button class="musicResult" onclick="window.open('https://www.youtube.com/results?search_query=${encoded}','_blank')"><b>Search YouTube</b><span>Opens results in a new tab. Paste a usable MP3 URL after.</span></button>`,
+        `<button class="musicResult" onclick="window.open('https://soundcloud.com/search?q=${encoded}','_blank')"><b>Search SoundCloud</b><span>Opens results in a new tab. Use a direct audio URL if available.</span></button>`,
+        `<button class="musicResult" onclick="window.open('https://open.spotify.com/search/${encoded}','_blank')"><b>Search Spotify</b><span>Spotify can search, but full playback needs API/user login.</span></button>`
+      ].join("");
+    };
+  }
+  applyVisualSettings();
+}
+document.addEventListener("DOMContentLoaded",initSettingsPanel);
+setTimeout(initSettingsPanel,0);
+
 render();fillReel(reelItems(ITEMS,ITEMS[0]));
 </script>
 </body>
